@@ -57,3 +57,5 @@ Search combines BM25-style keyword scores with semantic matches using reciprocal
 ## Page Find beta
 
 Set `data-page-find="true"` on a course’s Smart Search trigger to opt in. The first Cmd/Ctrl+F opens Smart Search; the next closes it and leaves the real keyboard event uncancelled so the browser opens Find. Escape, the close button, and backdrop dismissal keep their existing behavior. The adapter forwards the opt-in to the embedded app with `page-find=1`; sites without the attribute keep their existing shortcut behavior. Deploy the shared app before enabling the course trigger.
+
+Set `data-search-key="k"` on the trigger to open Smart Search with Cmd/Ctrl+K. With page find enabled, Cmd/Ctrl+F opens browser Find directly from either the course page or the dialog.

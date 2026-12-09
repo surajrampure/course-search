@@ -11,8 +11,11 @@ for(const app of apps)test('embedded hint and native Find follow OS: '+app.pathn
  for(const [platform,label,modifier] of [['MacIntel','⌘F','metaKey'],['Win32','Ctrl+F','ctrlKey'],['Linux x86_64','Ctrl+F','ctrlKey']]){
   const {document,window}=parseHTML('<html><body class="embedded"><form id="search-form"><input id="search"></form></body></html>');
   const messages=[],input=document.querySelector('#search');
-  vm.runInNewContext(code,{document,window,input,navigator:{platform},location:{search:'?embedded=1&page-find=1',origin:'https://eecs245.org'},course:{parentOrigin:'https://math124.org'},parent:{postMessage:m=>messages.push(m)},URLSearchParams});
-  assert.equal(document.querySelector('.page-find-hint').textContent,`Press ${label} again to find on this page. Esc closes Smart Search.`);
+  vm.runInNewContext(code,{document,window,input,navigator:{platform},location:{search:'?embedded=1&page-find=1&search-key=k',origin:'https://eecs245.org'},course:{parentOrigin:'https://math124.org'},parent:{postMessage:m=>messages.push(m)},URLSearchParams});
+  assert.equal(document.querySelector('.page-find-hint').textContent,`Press ${label} to find on this page. Esc closes Smart Search.`);
+  let focused=false;input.focus=()=>{focused=true;};
+  const search=new window.Event('keydown',{cancelable:true});Object.assign(search,{key:'k',[modifier]:true});document.dispatchEvent(search);
+  assert.equal(search.defaultPrevented,true);assert.equal(focused,true);
   const event=new window.Event('keydown',{cancelable:true});Object.assign(event,{key:'f',[modifier]:true});document.dispatchEvent(event);
   assert.equal(event.defaultPrevented,false);assert.match(messages.at(-1).type,/-page-find$/);
   const esc=new window.Event('keydown',{cancelable:true});esc.key='Escape';document.dispatchEvent(esc);
